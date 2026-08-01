@@ -62,19 +62,36 @@ function createPlanetTexture() {
   const ctx = c.getContext("2d");
 
   const grd = ctx.createLinearGradient(0, 0, size, size);
-  grd.addColorStop(0, "#0b1f14");
-  grd.addColorStop(0.4, "#163825");
-  grd.addColorStop(1, "#0d2418");
+  grd.addColorStop(0, "#07160e");
+  grd.addColorStop(0.45, "#0f2a1a");
+  grd.addColorStop(1, "#0a1c12");
   ctx.fillStyle = grd;
   ctx.fillRect(0, 0, size, size);
 
+  // deep oceans
+  ctx.fillStyle = "rgba(4, 28, 40, 0.45)";
+  for (let i = 0; i < 12; i += 1) {
+    ctx.beginPath();
+    ctx.ellipse(
+      Math.random() * size,
+      Math.random() * size,
+      80 + Math.random() * 180,
+      50 + Math.random() * 120,
+      Math.random() * Math.PI,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
+
   // continents
-  for (let i = 0; i < 28; i += 1) {
+  for (let i = 0; i < 36; i += 1) {
     const x = Math.random() * size;
     const y = Math.random() * size;
-    const r = 40 + Math.random() * 120;
+    const r = 50 + Math.random() * 140;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(${40 + Math.random() * 80}, ${160 + Math.random() * 70}, ${50 + Math.random() * 40}, 0.85)`);
+    g.addColorStop(0, `rgba(${55 + Math.random() * 90}, ${170 + Math.random() * 70}, ${55 + Math.random() * 50}, 0.95)`);
+    g.addColorStop(0.55, `rgba(30, 110, 50, 0.55)`);
     g.addColorStop(1, "rgba(20, 60, 30, 0)");
     ctx.fillStyle = g;
     ctx.beginPath();
