@@ -105,18 +105,80 @@
     <section class="planet-hero" id="planetHero" aria-label="Интерактивная планета знаний">
       <canvas id="planetCanvas" aria-hidden="true"></canvas>
       <div class="hero-atmosphere" aria-hidden="true"></div>
+      <div class="aurora-veil" aria-hidden="true"></div>
+      <div class="meteor-layer" id="meteorLayer" aria-hidden="true"></div>
+      <svg class="constellation" id="constellation" aria-hidden="true"></svg>
 
-      <div class="hero-copy">
-        <p class="hero-brand">Roytalex</p>
-        <h2 class="hero-title">Крутите планету знаний</h2>
-        <p class="hero-lead">Чем дольше вращаете — тем больше открывается о платформе, где наука обретает голос.</p>
-        <div class="hero-actions">
-          <button type="button" class="cta-primary" id="spinHint">
-            <i class="fas fa-hand-pointer"></i>
-            Тяните планету
-          </button>
-          <a href="#about" class="cta-ghost">Читать дальше</a>
+      <div class="hero-stage">
+        <aside class="knowledge-rail knowledge-rail--left" id="railLeft" aria-label="Открытые знания слева">
+          <article class="knowledge-panel" data-unlock="8" hidden>
+            <span class="panel-index">01</span>
+            <i class="fas fa-leaf"></i>
+            <h3>Что такое Roytalex</h3>
+            <p>Пространство, где научные статьи обретают голос — с ИИ рядом и голосовым помощником.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="32" hidden>
+            <span class="panel-index">03</span>
+            <i class="fas fa-code"></i>
+            <h3>Программирование</h3>
+            <p>Алгоритмы, ИИ и кибербезопасность — разборы, которые можно слушать даже на ходу.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="56" hidden>
+            <span class="panel-index">05</span>
+            <i class="fas fa-running"></i>
+            <h3>Спорт</h3>
+            <p>Биомеханика, питание и спортивная психология в понятном формате.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="80" id="voice" hidden>
+            <span class="panel-index">07</span>
+            <i class="fas fa-microphone"></i>
+            <h3>Голосовой помощник</h3>
+            <p>Читает вслух с живыми акцентами. Спросите «найди что-нибудь про льва» — и получите ответ.</p>
+          </article>
+        </aside>
+
+        <div class="hero-center">
+          <div class="hero-copy">
+            <p class="hero-brand">Roytalex</p>
+            <h2 class="hero-title">Крутите планету знаний</h2>
+            <p class="hero-lead">Чем дольше вращаете — тем больше открывается о платформе, где наука обретает голос.</p>
+            <div class="hero-actions">
+              <button type="button" class="cta-primary" id="spinHint">
+                <i class="fas fa-hand-pointer"></i>
+                Тяните планету
+              </button>
+              <a href="#about" class="cta-ghost">Читать дальше</a>
+            </div>
+          </div>
+          <div class="hero-planet-space" aria-hidden="true"></div>
         </div>
+
+        <aside class="knowledge-rail knowledge-rail--right" id="railRight" aria-label="Открытые знания справа">
+          <article class="knowledge-panel" data-unlock="20" hidden>
+            <span class="panel-index">02</span>
+            <i class="fas fa-heartbeat"></i>
+            <h3>Медицина</h3>
+            <p>От генной инженерии до доказательной терапии — тезисы, саммари и смежные материалы.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="44" hidden>
+            <span class="panel-index">04</span>
+            <i class="fas fa-tree"></i>
+            <h3>Природа</h3>
+            <p>Экосистемы, эволюция и климат — живые объяснения сложных процессов.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="68" id="chatroyt" hidden>
+            <span class="panel-index">06</span>
+            <i class="fas fa-robot"></i>
+            <h3>ChatRoyt</h3>
+            <p>Нейросеть встроена в чтение: спрашивайте по ходу статьи — без отдельных окон.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="92" hidden>
+            <span class="panel-index">08</span>
+            <i class="fas fa-shield-alt"></i>
+            <h3>Манифест чистой речи</h3>
+            <p>Этика, факты, нейтралитет и культура диалога — правила, на которых строится контент.</p>
+          </article>
+        </aside>
       </div>
 
       <div class="orbit-progress" aria-live="polite">
@@ -130,49 +192,6 @@
           </div>
         </div>
         <p class="orbit-label" id="orbitLabel">Начните вращение</p>
-      </div>
-
-      <div class="knowledge-layer" id="knowledgeLayer">
-        <article class="knowledge-panel" data-unlock="8" hidden>
-          <i class="fas fa-leaf"></i>
-          <h3>Что такое Roytalex</h3>
-          <p>Пространство, где научные статьи обретают голос — с ИИ рядом и голосовым помощником.</p>
-        </article>
-        <article class="knowledge-panel" data-unlock="20" hidden>
-          <i class="fas fa-heartbeat"></i>
-          <h3>Медицина</h3>
-          <p>От генной инженерии до доказательной терапии — тезисы, саммари и смежные материалы.</p>
-        </article>
-        <article class="knowledge-panel" data-unlock="32" hidden>
-          <i class="fas fa-code"></i>
-          <h3>Программирование</h3>
-          <p>Алгоритмы, ИИ и кибербезопасность — разборы, которые можно слушать даже на ходу.</p>
-        </article>
-        <article class="knowledge-panel" data-unlock="44" hidden>
-          <i class="fas fa-tree"></i>
-          <h3>Природа</h3>
-          <p>Экосистемы, эволюция и климат — живые объяснения сложных процессов.</p>
-        </article>
-        <article class="knowledge-panel" data-unlock="56" hidden>
-          <i class="fas fa-running"></i>
-          <h3>Спорт</h3>
-          <p>Биомеханика, питание и спортивная психология в понятном формате.</p>
-        </article>
-        <article class="knowledge-panel" data-unlock="68" id="chatroyt" hidden>
-          <i class="fas fa-robot"></i>
-          <h3>ChatRoyt</h3>
-          <p>Нейросеть встроена в чтение: спрашивайте по ходу статьи — без отдельных окон.</p>
-        </article>
-        <article class="knowledge-panel" data-unlock="80" id="voice" hidden>
-          <i class="fas fa-microphone"></i>
-          <h3>Голосовой помощник</h3>
-          <p>Читает вслух с живыми акцентами. Спросите «найди что-нибудь про льва» — и получите ответ.</p>
-        </article>
-        <article class="knowledge-panel" data-unlock="92" hidden>
-          <i class="fas fa-shield-alt"></i>
-          <h3>Манифест чистой речи</h3>
-          <p>Этика, факты, нейтралитет и культура диалога — правила, на которых строится контент.</p>
-        </article>
       </div>
     </section>
 

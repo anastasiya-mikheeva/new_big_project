@@ -6,13 +6,17 @@ const orbitPercent = document.getElementById("orbitPercent");
 const orbitLabel = document.getElementById("orbitLabel");
 const panels = Array.from(document.querySelectorAll(".knowledge-panel"));
 const spinHint = document.getElementById("spinHint");
+const meteorLayer = document.getElementById("meteorLayer");
+const constellation = document.getElementById("constellation");
+const hero = document.getElementById("planetHero");
 
 if (!canvas) {
   throw new Error("planetCanvas not found");
 }
 
 const CIRCUMFERENCE = 2 * Math.PI * 52;
-const MAX_SPIN = Math.PI * 8; // ~4 full turns unlocks everything
+const MAX_SPIN = Math.PI * 8;
+const TEX = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets";
 
 const labels = [
   { at: 0, text: "Начните вращение" },
@@ -33,231 +37,252 @@ const renderer = new THREE.WebGLRenderer({
   failIfMajorPerformanceCaveat: false,
 });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setClearColor(0x040806, 0);
+renderer.setClearColor(0x000000, 0);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.35;
+renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-camera.position.set(0, 0.15, 4.2);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+camera.position.set(0, 0.2, 5.2);
 
 const root = new THREE.Group();
+root.position.y = -0.15;
 scene.add(root);
 
-const ambient = new THREE.AmbientLight(0x6f9a72, 0.55);
-const key = new THREE.DirectionalLight(0xcaffb0, 1.35);
-key.position.set(4, 3, 5);
-const rim = new THREE.DirectionalLight(0x00fabb, 0.55);
-rim.position.set(-4, -1, -3);
-const fill = new THREE.PointLight(0x42e900, 0.8, 12);
-fill.position.set(-2.5, 1.5, 3);
-scene.add(ambient, key, rim, fill);
+// Lighting: sun + soft fill + rim
+const ambient = new THREE.AmbientLight(0x223344, 0.35);
+const sun = new THREE.DirectionalLight(0xfff2d8, 2.4);
+sun.position.set(5.5, 2.2, 3.5);
+const fill = new THREE.DirectionalLight(0x6ea8ff, 0.35);
+fill.position.set(-4, -1, -2);
+const greenRim = new THREE.PointLight(0x42e900, 0.45, 14);
+greenRim.position.set(-3, 1.5, 4);
+scene.add(ambient, sun, fill, greenRim);
 
-function createPlanetTexture() {
-  const size = 1024;
-  const c = document.createElement("canvas");
-  c.width = size;
-  c.height = size;
-  const ctx = c.getContext("2d");
+const loader = new THREE.TextureLoader();
+loader.crossOrigin = "anonymous";
 
-  const grd = ctx.createLinearGradient(0, 0, size, size);
-  grd.addColorStop(0, "#07160e");
-  grd.addColorStop(0.45, "#0f2a1a");
-  grd.addColorStop(1, "#0a1c12");
-  ctx.fillStyle = grd;
-  ctx.fillRect(0, 0, size, size);
-
-  // deep oceans
-  ctx.fillStyle = "rgba(4, 28, 40, 0.45)";
-  for (let i = 0; i < 12; i += 1) {
-    ctx.beginPath();
-    ctx.ellipse(
-      Math.random() * size,
-      Math.random() * size,
-      80 + Math.random() * 180,
-      50 + Math.random() * 120,
-      Math.random() * Math.PI,
-      0,
-      Math.PI * 2
+function loadTex(url, colorSpace = THREE.SRGBColorSpace) {
+  return new Promise((resolve, reject) => {
+    loader.load(
+      url,
+      (tex) => {
+        tex.colorSpace = colorSpace;
+        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        resolve(tex);
+      },
+      undefined,
+      reject
     );
-    ctx.fill();
-  }
-
-  // continents
-  for (let i = 0; i < 36; i += 1) {
-    const x = Math.random() * size;
-    const y = Math.random() * size;
-    const r = 50 + Math.random() * 140;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(${55 + Math.random() * 90}, ${170 + Math.random() * 70}, ${55 + Math.random() * 50}, 0.95)`);
-    g.addColorStop(0.55, `rgba(30, 110, 50, 0.55)`);
-    g.addColorStop(1, "rgba(20, 60, 30, 0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.ellipse(x, y, r, r * (0.55 + Math.random() * 0.6), Math.random() * Math.PI, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // city lights / knowledge nodes
-  ctx.fillStyle = "rgba(180, 255, 140, 0.85)";
-  for (let i = 0; i < 220; i += 1) {
-    const x = Math.random() * size;
-    const y = Math.random() * size;
-    const r = Math.random() * 1.8 + 0.4;
-    ctx.globalAlpha = 0.35 + Math.random() * 0.65;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-
-  // atmosphere haze bands
-  ctx.strokeStyle = "rgba(0, 250, 187, 0.08)";
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 8; i += 1) {
-    ctx.beginPath();
-    ctx.ellipse(size / 2, size / 2, size * 0.35 + i * 20, size * 0.18 + i * 8, 0.4, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  const texture = new THREE.CanvasTexture(c);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
+  });
 }
 
-function createBumpTexture() {
-  const size = 512;
-  const c = document.createElement("canvas");
-  c.width = size;
-  c.height = size;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#777";
-  ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 900; i += 1) {
-    const v = 80 + Math.floor(Math.random() * 120);
-    ctx.fillStyle = `rgb(${v},${v},${v})`;
-    ctx.fillRect(Math.random() * size, Math.random() * size, 2 + Math.random() * 6, 2 + Math.random() * 6);
-  }
-  return new THREE.CanvasTexture(c);
-}
-
-const planetTexture = createPlanetTexture();
-const bumpTexture = createBumpTexture();
+const planetRadius = 1.32;
+const planetGroup = new THREE.Group();
+root.add(planetGroup);
 
 const planet = new THREE.Mesh(
-  new THREE.SphereGeometry(1.35, 96, 96),
-  new THREE.MeshStandardMaterial({
-    map: planetTexture,
-    bumpMap: bumpTexture,
-    bumpScale: 0.045,
-    roughness: 0.55,
-    metalness: 0.18,
-    emissive: new THREE.Color(0x145228),
-    emissiveMap: planetTexture,
-    emissiveIntensity: 0.55,
+  new THREE.SphereGeometry(planetRadius, 96, 96),
+  new THREE.MeshPhongMaterial({
+    color: 0x88aacc,
+    shininess: 18,
+    specular: new THREE.Color(0x333333),
   })
 );
-root.add(planet);
+planetGroup.add(planet);
 
+const clouds = new THREE.Mesh(
+  new THREE.SphereGeometry(planetRadius * 1.015, 96, 96),
+  new THREE.MeshPhongMaterial({
+    transparent: true,
+    opacity: 0.45,
+    depthWrite: false,
+    color: 0xffffff,
+  })
+);
+planetGroup.add(clouds);
+
+// Fresnel atmosphere
+const atmosphereMat = new THREE.ShaderMaterial({
+  uniforms: {
+    glowColor: { value: new THREE.Color(0x6ecbff) },
+    intensity: { value: 0.85 },
+  },
+  vertexShader: `
+    varying vec3 vNormal;
+    varying vec3 vWorldPos;
+    void main() {
+      vNormal = normalize(normalMatrix * normal);
+      vec4 world = modelMatrix * vec4(position, 1.0);
+      vWorldPos = world.xyz;
+      gl_Position = projectionMatrix * viewMatrix * world;
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 glowColor;
+    uniform float intensity;
+    varying vec3 vNormal;
+    varying vec3 vWorldPos;
+    void main() {
+      vec3 viewDir = normalize(cameraPosition - vWorldPos);
+      float fresnel = pow(1.0 - max(dot(viewDir, normalize(vNormal)), 0.0), 2.6);
+      gl_FragColor = vec4(glowColor, fresnel * intensity);
+    }
+  `,
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  side: THREE.BackSide,
+  depthWrite: false,
+});
 const atmosphere = new THREE.Mesh(
-  new THREE.SphereGeometry(1.46, 64, 64),
+  new THREE.SphereGeometry(planetRadius * 1.12, 64, 64),
+  atmosphereMat
+);
+planetGroup.add(atmosphere);
+
+// Soft outer halo
+const halo = new THREE.Mesh(
+  new THREE.SphereGeometry(planetRadius * 1.28, 64, 64),
   new THREE.MeshBasicMaterial({
     color: 0x42e900,
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.04,
     side: THREE.BackSide,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   })
 );
-root.add(atmosphere);
+planetGroup.add(halo);
 
-const glow = new THREE.Mesh(
-  new THREE.SphereGeometry(1.62, 64, 64),
-  new THREE.MeshBasicMaterial({
-    color: 0x00fabb,
+// Moon
+const moon = new THREE.Mesh(
+  new THREE.SphereGeometry(0.28, 48, 48),
+  new THREE.MeshStandardMaterial({ color: 0xbbbbbb, roughness: 0.9, metalness: 0.05 })
+);
+const moonPivot = new THREE.Group();
+moon.position.set(2.75, 0.4, 0);
+moonPivot.add(moon);
+root.add(moonPivot);
+
+// Satellite
+const satPivot = new THREE.Group();
+const satBody = new THREE.Mesh(
+  new THREE.BoxGeometry(0.08, 0.05, 0.05),
+  new THREE.MeshStandardMaterial({ color: 0xddeeff, metalness: 0.7, roughness: 0.3, emissive: 0x224422, emissiveIntensity: 0.4 })
+);
+const panelGeo = new THREE.BoxGeometry(0.18, 0.01, 0.06);
+const panelMat = new THREE.MeshStandardMaterial({ color: 0x1a3a6a, metalness: 0.6, roughness: 0.25, emissive: 0x113355, emissiveIntensity: 0.5 });
+const wingL = new THREE.Mesh(panelGeo, panelMat);
+const wingR = new THREE.Mesh(panelGeo, panelMat);
+wingL.position.x = -0.14;
+wingR.position.x = 0.14;
+satBody.add(wingL, wingR);
+satBody.position.set(1.95, 0, 0);
+satPivot.add(satBody);
+satPivot.rotation.z = 0.35;
+root.add(satPivot);
+
+// Orbit guide rings (subtle)
+function makeOrbitRing(radius, opacity, tiltX, tiltZ) {
+  const geo = new THREE.RingGeometry(radius - 0.01, radius + 0.01, 128);
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x7bc96a,
     transparent: true,
-    opacity: 0.08,
-    side: THREE.BackSide,
+    opacity,
+    side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-  })
-);
-root.add(glow);
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = tiltX;
+  mesh.rotation.z = tiltZ;
+  root.add(mesh);
+  return mesh;
+}
+const ringA = makeOrbitRing(1.95, 0.14, Math.PI / 2.2, 0.2);
+const ringB = makeOrbitRing(2.3, 0.08, Math.PI / 2.5, -0.35);
 
-// orbital ring
-const ringGeo = new THREE.RingGeometry(1.85, 2.15, 128);
-const ringMat = new THREE.MeshBasicMaterial({
-  color: 0x7bc96a,
-  transparent: true,
-  opacity: 0.28,
-  side: THREE.DoubleSide,
-  blending: THREE.AdditiveBlending,
-  depthWrite: false,
-});
-const ring = new THREE.Mesh(ringGeo, ringMat);
-ring.rotation.x = Math.PI / 2.5;
-ring.rotation.y = 0.35;
-root.add(ring);
-
-// particle field
-const starCount = 900;
+// Stars
+const starCount = 1400;
 const starPositions = new Float32Array(starCount * 3);
+const starColors = new Float32Array(starCount * 3);
 for (let i = 0; i < starCount; i += 1) {
-  const r = 6 + Math.random() * 14;
+  const r = 8 + Math.random() * 40;
   const theta = Math.random() * Math.PI * 2;
   const phi = Math.acos(2 * Math.random() - 1);
   starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-  starPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.65;
+  starPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.7;
   starPositions[i * 3 + 2] = r * Math.cos(phi);
+  const warm = Math.random();
+  starColors[i * 3] = warm > 0.7 ? 1 : 0.75;
+  starColors[i * 3 + 1] = warm > 0.7 ? 0.92 : 1;
+  starColors[i * 3 + 2] = warm > 0.7 ? 0.7 : 0.85;
 }
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+starGeo.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
 const stars = new THREE.Points(
-  new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(starPositions, 3)),
+  starGeo,
   new THREE.PointsMaterial({
-    color: 0xc8ffb8,
-    size: 0.035,
+    size: 0.04,
+    vertexColors: true,
     transparent: true,
-    opacity: 0.75,
+    opacity: 0.9,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   })
 );
 scene.add(stars);
 
-// floating knowledge nodes around planet
-const nodeGroup = new THREE.Group();
-root.add(nodeGroup);
-const nodeMats = [];
-for (let i = 0; i < 12; i += 1) {
-  const mat = new THREE.MeshBasicMaterial({
-    color: i % 2 ? 0x42e900 : 0x00fabb,
-    transparent: true,
-    opacity: 0.15,
+// Load realistic textures
+let texturesReady = false;
+Promise.all([
+  loadTex(`${TEX}/earth_atmos_2048.jpg`),
+  loadTex(`${TEX}/earth_normal_2048.jpg`, THREE.NoColorSpace),
+  loadTex(`${TEX}/earth_specular_2048.jpg`, THREE.NoColorSpace),
+  loadTex(`${TEX}/earth_lights_2048.png`),
+  loadTex(`${TEX}/earth_clouds_1024.png`),
+  loadTex(`${TEX}/moon_1024.jpg`),
+])
+  .then(([map, normal, specular, lights, cloudMap, moonMap]) => {
+    planet.material.dispose();
+    planet.material = new THREE.MeshPhongMaterial({
+      map,
+      normalMap: normal,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+      specularMap: specular,
+      specular: new THREE.Color(0x222222),
+      shininess: 15,
+      emissiveMap: lights,
+      emissive: new THREE.Color(0xffaa55),
+      emissiveIntensity: 0.55,
+    });
+    clouds.material.map = cloudMap;
+    clouds.material.needsUpdate = true;
+    moon.material.map = moonMap;
+    moon.material.needsUpdate = true;
+    texturesReady = true;
+  })
+  .catch((err) => {
+    console.warn("Planet textures failed, using fallback", err);
   });
-  nodeMats.push(mat);
-  const node = new THREE.Mesh(new THREE.SphereGeometry(0.035 + Math.random() * 0.03, 12, 12), mat);
-  const a = (i / 12) * Math.PI * 2;
-  node.position.set(Math.cos(a) * 1.85, Math.sin(a * 1.7) * 0.55, Math.sin(a) * 1.85);
-  node.userData.speed = 0.2 + Math.random() * 0.4;
-  node.userData.base = node.position.clone();
-  nodeGroup.add(node);
-}
 
 let width = 0;
 let height = 0;
 let progress = 0;
 let totalSpin = 0;
 let targetSpinBoost = 0;
-let autoSpin = 0.12;
+let autoSpin = 0.08;
 let dragging = false;
 let lastX = 0;
 let lastY = 0;
 let velX = 0;
 let velY = 0;
+let lastMeteor = 0;
 const pointer = new THREE.Vector2();
 const raycaster = new THREE.Raycaster();
+const camTarget = new THREE.Vector3(0, 0.2, 5.2);
 
 function resize() {
   const parent = canvas.parentElement;
@@ -267,13 +292,16 @@ function resize() {
   camera.aspect = width / Math.max(height, 1);
   camera.updateProjectionMatrix();
 
-  // keep planet readable on mobile
-  const isMobile = width < 700;
-  camera.position.z = isMobile ? 5.1 : 4.2;
-  root.position.y = isMobile ? -0.15 : 0.05;
+  const isMobile = width < 860;
+  // Planet sits in the open band under the title/CTAs
+  camTarget.z = isMobile ? 5.8 : 5.5;
+  camTarget.y = isMobile ? 0.55 : 0.15;
+  root.position.y = isMobile ? -0.55 : -0.2;
+  updateConstellation();
 }
 
 function setProgress(next) {
+  const prev = progress;
   progress = Math.max(0, Math.min(100, next));
   const offset = CIRCUMFERENCE * (1 - progress / 100);
   orbitFill.style.strokeDasharray = String(CIRCUMFERENCE);
@@ -286,26 +314,95 @@ function setProgress(next) {
   }
   orbitLabel.textContent = label;
 
+  let latest = null;
   for (const panel of panels) {
     const need = Number(panel.dataset.unlock || 0);
     if (progress >= need) {
       panel.hidden = false;
       requestAnimationFrame(() => panel.classList.add("is-visible"));
+      if (!latest || need >= Number(latest.dataset.unlock || 0)) latest = panel;
     }
   }
+  panels.forEach((p) => p.classList.toggle("is-latest", p === latest));
 
-  // brighten planet as more is unlocked
-  planet.material.emissiveIntensity = 0.35 + (progress / 100) * 0.55;
-  atmosphere.material.opacity = 0.09 + (progress / 100) * 0.1;
-  for (const mat of nodeMats) {
-    mat.opacity = 0.15 + (progress / 100) * 0.55;
+  // intensify glow as knowledge unlocks
+  atmosphereMat.uniforms.intensity.value = 0.85 + (progress / 100) * 0.55;
+  halo.material.opacity = 0.04 + (progress / 100) * 0.08;
+  if (planet.material.emissiveIntensity != null) {
+    planet.material.emissiveIntensity = 0.45 + (progress / 100) * 0.5;
   }
+
+  if (progress >= 100) {
+    hero?.classList.add("is-complete");
+  }
+
+  if (Math.floor(prev / 12) !== Math.floor(progress / 12)) {
+    spawnMeteor();
+  }
+
+  updateConstellation();
 }
 
 function addSpin(amount) {
   totalSpin += Math.abs(amount);
   const next = (totalSpin / MAX_SPIN) * 100;
   if (next > progress) setProgress(next);
+}
+
+function spawnMeteor() {
+  if (!meteorLayer) return;
+  const el = document.createElement("div");
+  el.className = "meteor";
+  el.style.left = `${10 + Math.random() * 60}%`;
+  el.style.top = `${5 + Math.random() * 35}%`;
+  meteorLayer.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+function railPoints(railId, heroRect) {
+  const rail = document.getElementById(railId);
+  if (!rail) return [];
+  return Array.from(rail.querySelectorAll(".knowledge-panel.is-visible"))
+    .filter((p) => !p.hidden)
+    .map((p) => {
+      const r = p.getBoundingClientRect();
+      return {
+        x: r.left + 10 - heroRect.left,
+        y: r.top + r.height / 2 - heroRect.top,
+      };
+    });
+}
+
+function updateConstellation() {
+  if (!constellation || width < 860) {
+    if (constellation) constellation.innerHTML = "";
+    return;
+  }
+
+  const heroRect = hero.getBoundingClientRect();
+  constellation.setAttribute("viewBox", `0 0 ${heroRect.width} ${heroRect.height}`);
+
+  const left = railPoints("railLeft", heroRect);
+  const right = railPoints("railRight", heroRect);
+  if (left.length + right.length < 2) {
+    constellation.innerHTML = "";
+    return;
+  }
+
+  let html = "";
+  const drawChain = (points) => {
+    for (let i = 0; i < points.length - 1; i += 1) {
+      const a = points[i];
+      const b = points[i + 1];
+      html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" />`;
+    }
+    for (const p of points) {
+      html += `<circle cx="${p.x}" cy="${p.y}" r="2.5" />`;
+    }
+  };
+  drawChain(left);
+  drawChain(right);
+  constellation.innerHTML = html;
 }
 
 function onPointerDown(event) {
@@ -325,6 +422,10 @@ function onPointerMove(event) {
   pointer.x = ((point.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((point.clientY - rect.top) / rect.height) * 2 + 1;
 
+  // subtle camera parallax
+  camera.position.x += (pointer.x * 0.18 - camera.position.x) * 0.04;
+  camera.position.y += (camTarget.y + pointer.y * 0.1 - camera.position.y) * 0.04;
+
   if (!dragging) return;
 
   const dx = point.clientX - lastX;
@@ -334,16 +435,21 @@ function onPointerMove(event) {
 
   velX = dx * 0.005;
   velY = dy * 0.005;
-  planet.rotation.y += velX;
-  planet.rotation.x += velY;
-  planet.rotation.x = Math.max(-0.9, Math.min(0.9, planet.rotation.x));
+  planetGroup.rotation.y += velX;
+  planetGroup.rotation.x += velY;
+  planetGroup.rotation.x = Math.max(-0.7, Math.min(0.7, planetGroup.rotation.x));
   addSpin(Math.hypot(velX, velY));
-  targetSpinBoost = Math.min(0.35, targetSpinBoost + Math.hypot(dx, dy) * 0.0008);
+  targetSpinBoost = Math.min(0.4, targetSpinBoost + Math.hypot(dx, dy) * 0.0008);
+
+  if (Math.hypot(dx, dy) > 28 && performance.now() - lastMeteor > 700) {
+    spawnMeteor();
+    lastMeteor = performance.now();
+  }
 }
 
 function onPointerUp(event) {
   dragging = false;
-  autoSpin = 0.12;
+  autoSpin = 0.08;
   if (event.pointerId != null) {
     canvas.releasePointerCapture?.(event.pointerId);
   }
@@ -358,39 +464,37 @@ canvas.addEventListener("pointerleave", () => {
   dragging = false;
 });
 
-// keyboard accessibility: arrow keys spin
 window.addEventListener("keydown", (e) => {
-  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
-    e.preventDefault();
-    const step = 0.12;
-    if (e.key === "ArrowLeft") {
-      planet.rotation.y -= step;
-      addSpin(step);
-    }
-    if (e.key === "ArrowRight") {
-      planet.rotation.y += step;
-      addSpin(step);
-    }
-    if (e.key === "ArrowUp") {
-      planet.rotation.x -= step * 0.5;
-      addSpin(step * 0.5);
-    }
-    if (e.key === "ArrowDown") {
-      planet.rotation.x += step * 0.5;
-      addSpin(step * 0.5);
-    }
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+  e.preventDefault();
+  const step = 0.12;
+  if (e.key === "ArrowLeft") {
+    planetGroup.rotation.y -= step;
+    addSpin(step);
+  }
+  if (e.key === "ArrowRight") {
+    planetGroup.rotation.y += step;
+    addSpin(step);
+  }
+  if (e.key === "ArrowUp") {
+    planetGroup.rotation.x -= step * 0.45;
+    addSpin(step * 0.45);
+  }
+  if (e.key === "ArrowDown") {
+    planetGroup.rotation.x += step * 0.45;
+    addSpin(step * 0.45);
   }
 });
 
 spinHint?.addEventListener("click", () => {
-  // gentle auto demo spin burst
   let burst = 0;
   const id = setInterval(() => {
-    planet.rotation.y += 0.08;
-    addSpin(0.08);
+    planetGroup.rotation.y += 0.09;
+    addSpin(0.09);
     burst += 1;
-    if (burst > 18) clearInterval(id);
+    if (burst > 20) clearInterval(id);
   }, 30);
+  spawnMeteor();
 });
 
 const clock = new THREE.Clock();
@@ -401,33 +505,36 @@ function animate() {
   const t = clock.elapsedTime;
 
   if (!dragging) {
-    // Visual idle spin does not unlock panels — only user interaction does.
-    planet.rotation.y += (autoSpin + targetSpinBoost) * dt;
-    planet.rotation.x += velY;
+    planetGroup.rotation.y += (autoSpin + targetSpinBoost) * dt;
+    planetGroup.rotation.x += velY;
     velX *= 0.94;
     velY *= 0.94;
-    planet.rotation.y += velX;
-    // Inertia from a real drag still counts as "spinning".
+    planetGroup.rotation.y += velX;
     if (Math.abs(velX) + Math.abs(velY) > 0.0005) {
       addSpin(Math.abs(velX) + Math.abs(velY));
     }
     targetSpinBoost *= 0.97;
   }
 
-  ring.rotation.z = t * 0.12;
-  atmosphere.rotation.y = -t * 0.05;
-  stars.rotation.y = t * 0.01;
-  root.rotation.y = Math.sin(t * 0.15) * 0.03;
-  root.position.y += Math.sin(t * 0.8) * 0.0003;
+  clouds.rotation.y = t * 0.025;
+  moonPivot.rotation.y = t * 0.12;
+  satPivot.rotation.y = -t * 0.55;
+  satBody.rotation.y = t * 2.2;
+  ringA.rotation.z = 0.2 + Math.sin(t * 0.15) * 0.05;
+  ringB.rotation.z = -0.35 + Math.cos(t * 0.12) * 0.04;
+  stars.rotation.y = t * 0.008;
+  root.rotation.y = Math.sin(t * 0.12) * 0.02;
 
-  for (const node of nodeGroup.children) {
-    const s = node.userData.speed;
-    node.position.x = node.userData.base.x * Math.cos(t * s) - node.userData.base.z * Math.sin(t * s);
-    node.position.z = node.userData.base.z * Math.cos(t * s) + node.userData.base.x * Math.sin(t * s);
-    node.position.y = node.userData.base.y + Math.sin(t * s * 2) * 0.08;
+  // keep camera z soft-lerped
+  camera.position.z += (camTarget.z - camera.position.z) * 0.05;
+  camera.lookAt(0, root.position.y + 0.1, 0);
+
+  // occasional ambient meteors
+  if (t - lastMeteor / 1000 > 4.5 && Math.random() < 0.01) {
+    spawnMeteor();
+    lastMeteor = performance.now();
   }
 
-  // subtle hover highlight
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObject(planet);
   document.body.style.cursor = hits.length && !dragging ? "grab" : "";
@@ -436,6 +543,10 @@ function animate() {
 }
 
 window.addEventListener("resize", resize);
+window.addEventListener("scroll", () => updateConstellation(), { passive: true });
 resize();
 setProgress(0);
 animate();
+
+// expose for debugging in headless checks
+window.__planetReady = () => texturesReady;
