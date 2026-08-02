@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Просмотр — Roytalex Media</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="platform.css">
+</head>
+<body class="platform-body">
+  <header class="plat-top">
+    <a class="plat-brand" href="index.html"><i class="fas fa-leaf"></i><span>Roytalex Media</span></a>
+    <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Меню"><i class="fas fa-bars"></i></button>
+    <nav class="plat-nav" id="platNav">
+      <a href="index.html"><i class="fas fa-globe"></i> Главная</a>
+      <a href="feed.html"><i class="fas fa-stream"></i> Лента</a>
+      <a href="shorts.html"><i class="fas fa-mobile-alt"></i> Шортсы</a>
+      <a href="videos.html" class="active"><i class="fas fa-play-circle"></i> Видео</a>
+      <a href="support.html"><i class="fas fa-headset"></i> Поддержка</a>
+    </nav>
+    <div class="plat-user">
+      <input id="userName" type="text" maxlength="24" placeholder="Ваше имя" aria-label="Имя">
+      <button class="btn btn-ghost" id="saveUser" type="button">Сохранить</button>
+    </div>
+  </header>
+
+  <main class="plat-main">
+    <div class="video-layout">
+      <section>
+        <div class="watch-player">
+          <video id="player" controls playsinline></video>
+        </div>
+        <div class="watch-info panel" style="margin-top:14px;">
+          <h1 id="title">Видео не найдено</h1>
+          <div class="video-stats" id="stats" style="margin-bottom:10px;"></div>
+          <div class="post-actions" style="margin-bottom:12px;">
+            <button class="btn btn-like" id="likeBtn" type="button"><i class="fas fa-heart"></i> <span id="likeCount">0</span></button>
+            <a class="btn btn-ghost" href="videos.html"><i class="fas fa-th"></i> Каталог</a>
+          </div>
+          <p class="desc" id="desc"></p>
+        </div>
+
+        <section class="panel" style="margin-top:14px;">
+          <h3 style="margin:0 0 10px;font-family:var(--display);">Комментарии</h3>
+          <div id="comments"></div>
+          <form id="commentForm" class="comment-form">
+            <input id="commentInput" type="text" placeholder="Ваш комментарий..." maxlength="400" required>
+            <button class="btn btn-primary" type="submit">Отправить</button>
+          </form>
+        </section>
+      </section>
+
+      <aside>
+        <h3 style="margin:0 0 12px;font-family:var(--display);">Смотрите также</h3>
+        <div class="side-list" id="sideList"></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="plat-footer">
+    <span>© 2026 Roytalex Media</span>
+    <span><a href="support.html">Техподдержка</a> · +79858284572 · @Roytalex</span>
+  </footer>
+
+  <script src="store.js"></script>
+  <script src="platform.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const id = params.get("id");
+    let video = RoytStore.getVideo(id);
+
+    function renderComments() {
+      const list = RoytStore.getVideoComments(id);
+      const box = document.getElementById("comments");
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">Будьте первым в обсуждении</div>`;
+        return;
+      }
+      box.innerHTML = list.map((c) => `
+        <div class="comment">
+          <div class="comment-head">
+            <strong>${RoytStore.escapeHtml(c.author)}</strong>
+            <span>${RoytStore.formatTime(c.createdAt)}</span>
+          </div>
+          <p>${RoytStore.escapeHtml(c.text)}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderSide() {
+      const others = RoytStore.listVideos().filter((v) => v.id !== id).slice(0, 8);
+      document.getElementById("sideList").innerHTML = others.map((v) => `
+        <a class="side-item panel" href="watch.html?id=${encodeURIComponent(v.id)}">
+          <div class="mini"><video src="${RoytStore.escapeHtml(v.src)}" muted preload="metadata"></video></div>
+          <div>
+            <h4>${RoytStore.escapeHtml(v.title)}</h4>
+            <span>${RoytStore.escapeHtml(v.author)} · ${v.views} просм.</span>
+          </div>
+        </a>
+      `).join("") || `<div class="panel empty">Других видео пока нет</div>`;
+    }
+
+    function renderMain() {
+      video = RoytStore.getVideo(id);
+      if (!video) {
+        document.getElementById("title").textContent = "Видео не найдено";
+        document.getElementById("desc").textContent = "Вернитесь в каталог и выберите другой ролик.";
+        return;
+      }
+      document.title = `${video.title} — Roytalex Media`;
+      document.getElementById("title").textContent = video.title;
+      document.getElementById("desc").textContent = video.description || "Без описания";
+      document.getElementById("stats").innerHTML = `
+        <span>${RoytStore.escapeHtml(video.author)}</span>
+        <span><i class="fas fa-eye"></i> ${video.views}</span>
+        <span>${RoytStore.formatTime(video.createdAt)}</span>
+      `;
+      document.getElementById("likeCount").textContent = video.likes;
+      document.getElementById("likeBtn").classList.toggle("is-liked", video.liked);
+      const player = document.getElementById("player");
+      if (player.src !== video.src) player.src = video.src;
+    }
+
+    if (video) {
+      RoytStore.bumpViews(id);
+    }
+    renderMain();
+    renderComments();
+    renderSide();
+
+    document.getElementById("likeBtn").addEventListener("click", () => {
+      if (!id || !RoytStore.getVideo(id)) return;
+      RoytStore.toggleVideoLike(id);
+      renderMain();
+    });
+
+    document.getElementById("commentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!id || !RoytStore.getVideo(id)) return;
+      const input = document.getElementById("commentInput");
+      const text = input.value.trim();
+      if (!text) return;
+      RoytStore.addVideoComment(id, text);
+      input.value = "";
+      RoytUI.toast("Комментарий добавлен");
+      renderComments();
+    });
+  </script>
+</body>
+</html>

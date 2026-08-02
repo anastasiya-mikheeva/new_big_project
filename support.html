@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Техподдержка — Roytalex Media</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="platform.css">
+</head>
+<body class="platform-body">
+  <header class="plat-top">
+    <a class="plat-brand" href="index.html"><i class="fas fa-leaf"></i><span>Roytalex Media</span></a>
+    <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Меню"><i class="fas fa-bars"></i></button>
+    <nav class="plat-nav" id="platNav">
+      <a href="index.html"><i class="fas fa-globe"></i> Главная</a>
+      <a href="feed.html"><i class="fas fa-stream"></i> Лента</a>
+      <a href="shorts.html"><i class="fas fa-mobile-alt"></i> Шортсы</a>
+      <a href="videos.html"><i class="fas fa-play-circle"></i> Видео</a>
+      <a href="support.html" class="active"><i class="fas fa-headset"></i> Поддержка</a>
+    </nav>
+    <div class="plat-user">
+      <input id="userName" type="text" maxlength="24" placeholder="Ваше имя" aria-label="Имя">
+      <button class="btn btn-ghost" id="saveUser" type="button">Сохранить</button>
+    </div>
+  </header>
+
+  <main class="plat-main">
+    <section class="plat-hero">
+      <h1>Техподдержка</h1>
+      <p>Поможем с публикацией, лайками, видео и доступом к платформе. Обычно отвечаем в течение дня.</p>
+    </section>
+
+    <div class="support-grid">
+      <section class="panel support-card">
+        <h3><i class="fas fa-life-ring"></i> Создать обращение</h3>
+        <form id="ticketForm">
+          <div class="field">
+            <label for="ticketName">Имя</label>
+            <input id="ticketName" required maxlength="60" placeholder="Как к вам обращаться">
+          </div>
+          <div class="field">
+            <label for="ticketContact">Telegram / телефон / email</label>
+            <input id="ticketContact" required maxlength="80" placeholder="@Roytalex или +79858284572">
+          </div>
+          <div class="field">
+            <label for="ticketTopic">Тема</label>
+            <select id="ticketTopic" required>
+              <option value="Публикация контента">Публикация контента</option>
+              <option value="Видео и шортсы">Видео и шортсы</option>
+              <option value="Лайки и комментарии">Лайки и комментарии</option>
+              <option value="Ошибка на сайте">Ошибка на сайте</option>
+              <option value="Другое">Другое</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ticketMessage">Сообщение</label>
+            <textarea id="ticketMessage" rows="5" required maxlength="1200" placeholder="Опишите проблему как можно подробнее"></textarea>
+          </div>
+          <div class="composer-actions">
+            <button class="btn btn-primary" type="submit"><i class="fas fa-paper-plane"></i> Отправить</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="panel support-card">
+        <h3><i class="fas fa-address-book"></i> Контакты</h3>
+        <ul>
+          <li>Телефон: <strong>+79858284572</strong></li>
+          <li>Telegram: <strong>@Roytalex</strong></li>
+          <li>Часы: ежедневно 10:00–22:00 (МСК)</li>
+        </ul>
+        <h3 style="margin-top:22px;"><i class="fas fa-question-circle"></i> Частые вопросы</h3>
+        <ul>
+          <li>Посты, лайки и комментарии сохраняются в вашем браузере.</li>
+          <li>Видео по ссылке mp4 хранятся постоянно; файл с компьютера — в текущей сессии.</li>
+          <li>Чтобы сменить имя автора, сохраните его в правом верхнем углу.</li>
+        </ul>
+        <h3 style="margin-top:22px;"><i class="fas fa-ticket-alt"></i> Ваши обращения</h3>
+        <div id="tickets"></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="plat-footer">
+    <span>© 2026 Roytalex Media</span>
+    <span>+79858284572 · @Roytalex</span>
+  </footer>
+
+  <script src="store.js"></script>
+  <script src="platform.js"></script>
+  <script>
+    const ticketsBox = document.getElementById("tickets");
+
+    function renderTickets() {
+      const tickets = RoytStore.listTickets();
+      if (!tickets.length) {
+        ticketsBox.innerHTML = `<div class="empty">Обращений пока нет</div>`;
+        return;
+      }
+      ticketsBox.innerHTML = tickets.map((t) => `
+        <div class="ticket">
+          <div class="comment-head">
+            <strong>${RoytStore.escapeHtml(t.topic)}</strong>
+            <span class="badge">${RoytStore.escapeHtml(t.status)}</span>
+          </div>
+          <p style="margin:4px 0;color:#d5e6d9;">${RoytStore.escapeHtml(t.message)}</p>
+          <span style="color:var(--muted);font-size:0.8rem;">
+            ${RoytStore.escapeHtml(t.name)} · ${RoytStore.escapeHtml(t.contact)} · ${RoytStore.formatTime(t.createdAt)}
+          </span>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("ticketForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      RoytStore.addTicket({
+        name: document.getElementById("ticketName").value,
+        contact: document.getElementById("ticketContact").value,
+        topic: document.getElementById("ticketTopic").value,
+        message: document.getElementById("ticketMessage").value,
+      });
+      e.target.reset();
+      document.getElementById("ticketName").value = RoytStore.getUser().name;
+      RoytUI.toast("Обращение отправлено");
+      renderTickets();
+    });
+
+    document.getElementById("ticketName").value = RoytStore.getUser().name;
+    renderTickets();
+  </script>
+</body>
+</html>

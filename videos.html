@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Видео — Roytalex Media</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="platform.css">
+</head>
+<body class="platform-body">
+  <header class="plat-top">
+    <a class="plat-brand" href="index.html"><i class="fas fa-leaf"></i><span>Roytalex Media</span></a>
+    <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Меню"><i class="fas fa-bars"></i></button>
+    <nav class="plat-nav" id="platNav">
+      <a href="index.html"><i class="fas fa-globe"></i> Главная</a>
+      <a href="feed.html"><i class="fas fa-stream"></i> Лента</a>
+      <a href="shorts.html"><i class="fas fa-mobile-alt"></i> Шортсы</a>
+      <a href="videos.html" class="active"><i class="fas fa-play-circle"></i> Видео</a>
+      <a href="support.html"><i class="fas fa-headset"></i> Поддержка</a>
+    </nav>
+    <div class="plat-user">
+      <input id="userName" type="text" maxlength="24" placeholder="Ваше имя" aria-label="Имя">
+      <button class="btn btn-ghost" id="saveUser" type="button">Сохранить</button>
+    </div>
+  </header>
+
+  <main class="plat-main">
+    <section class="plat-hero">
+      <h1>Видео</h1>
+      <p>Каталог в стиле YouTube: смотрите, лайкайте и выкладывайте свои ролики.</p>
+    </section>
+
+    <section class="panel upload-box">
+      <h3 style="margin:0 0 12px;font-family:var(--display);">Выложить видео</h3>
+      <div class="field">
+        <label for="videoTitle">Название</label>
+        <input id="videoTitle" type="text" maxlength="120" placeholder="Название ролика">
+      </div>
+      <div class="field">
+        <label for="videoDesc">Описание</label>
+        <textarea id="videoDesc" rows="2" maxlength="500" placeholder="О чём видео"></textarea>
+      </div>
+      <div class="field">
+        <label for="videoFile">Видеофайл</label>
+        <input id="videoFile" type="file" accept="video/*">
+      </div>
+      <div class="field">
+        <label for="videoUrl">или ссылка на mp4</label>
+        <input id="videoUrl" type="url" placeholder="https://...mp4">
+      </div>
+      <div class="composer-actions">
+        <button class="btn btn-primary" id="uploadVideo" type="button"><i class="fas fa-cloud-upload-alt"></i> Опубликовать</button>
+      </div>
+    </section>
+
+    <section class="video-grid" id="videoGrid"></section>
+  </main>
+
+  <footer class="plat-footer">
+    <span>© 2026 Roytalex Media</span>
+    <span><a href="support.html">Техподдержка</a> · +79858284572 · @Roytalex</span>
+  </footer>
+
+  <script src="store.js"></script>
+  <script src="platform.js"></script>
+  <script>
+    const grid = document.getElementById("videoGrid");
+
+    function render() {
+      const videos = RoytStore.listVideos();
+      if (!videos.length) {
+        grid.innerHTML = `<div class="panel empty">Пока нет видео — загрузите первое</div>`;
+        return;
+      }
+      grid.innerHTML = videos.map((v) => `
+        <a class="panel video-card" href="watch.html?id=${encodeURIComponent(v.id)}">
+          <div class="video-thumb">
+            <video src="${RoytStore.escapeHtml(v.src)}" muted preload="metadata"></video>
+            <span class="play-badge"><i class="fas fa-play"></i> Смотреть</span>
+          </div>
+          <div class="video-body">
+            <h3>${RoytStore.escapeHtml(v.title)}</h3>
+            <p>${RoytStore.escapeHtml(v.description || "Без описания")}</p>
+            <div class="video-stats">
+              <span>${RoytStore.escapeHtml(v.author)}</span>
+              <span><i class="fas fa-eye"></i> ${v.views}</span>
+              <span><i class="fas fa-heart"></i> ${v.likes}</span>
+            </div>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    document.getElementById("uploadVideo").addEventListener("click", () => {
+      const title = document.getElementById("videoTitle").value.trim();
+      const description = document.getElementById("videoDesc").value.trim();
+      const file = document.getElementById("videoFile").files[0];
+      const url = document.getElementById("videoUrl").value.trim();
+      const src = file ? RoytUI.fileToObjectUrl(file) : url;
+      if (!title) return RoytUI.toast("Укажите название");
+      if (!src) return RoytUI.toast("Выберите файл или ссылку");
+      const video = RoytStore.addVideo({ title, description, src });
+      document.getElementById("videoTitle").value = "";
+      document.getElementById("videoDesc").value = "";
+      document.getElementById("videoUrl").value = "";
+      document.getElementById("videoFile").value = "";
+      RoytUI.toast("Видео опубликовано");
+      location.href = `watch.html?id=${encodeURIComponent(video.id)}`;
+    });
+
+    render();
+  </script>
+</body>
+</html>

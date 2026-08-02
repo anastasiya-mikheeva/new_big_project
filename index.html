@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roytalex — наука, которая говорит</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="brand-mark">
+        <h1>Roytalex</h1>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="wiki-nav" id="wikiNav">
+      <div class="wiki-nav-container">
+        <div class="nav-left">
+          <button class="nav-toggle" id="navToggle" aria-label="Открыть меню">
+            <i class="fas fa-bars"></i>
+          </button>
+          <a href="#" class="nav-logo" onclick="return false;">
+            <i class="fas fa-leaf"></i>
+          </a>
+        </div>
+
+        <ul class="nav-links" id="navLinks">
+          <li>
+            <a href="index.html" class="active"><i class="fas fa-globe"></i> Главная</a>
+          </li>
+          <li>
+            <a href="feed.html"><i class="fas fa-stream"></i> Лента</a>
+          </li>
+          <li>
+            <a href="shorts.html"><i class="fas fa-mobile-alt"></i> Шортсы</a>
+          </li>
+          <li>
+            <a href="videos.html"><i class="fas fa-play-circle"></i> Видео</a>
+          </li>
+          <li>
+            <span><i class="fas fa-compass"></i> Категории <i class="fas fa-chevron-down chevron"></i></span>
+            <ul class="dropdown-menu">
+              <li><a href="#" onclick="return false;"><i class="fas fa-flask"></i> Наука</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-paint-brush"></i> Искусство</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-code"></i> Технологии</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-history"></i> История</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-leaf"></i> Природа</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-language"></i> Языки</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-newspaper"></i> Новости</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-futbol"></i> Спорт</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-rocket"></i> Космос</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-ellipsis-h"></i> Прочее</a></li>
+            </ul>
+          </li>
+          <li>
+            <span><i class="fas fa-pen-fancy"></i> Редактировать <i class="fas fa-chevron-down chevron"></i></span>
+            <ul class="dropdown-menu">
+              <li><a href="#" onclick="return false;"><i class="fas fa-plus-circle"></i> Создать статью</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-edit"></i> Править</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-upload"></i> Загрузить файл</a></li>
+            </ul>
+          </li>
+          <li>
+            <span><i class="fas fa-graduation-cap"></i> Обучение <i class="fas fa-chevron-down chevron"></i></span>
+            <ul class="dropdown-menu">
+              <li><a href="#" onclick="return false;"><i class="fas fa-book"></i> Курсы</a></li>
+              <li><a href="#" onclick="return false;"><i class="fas fa-video"></i> Видеоуроки</a></li>
+              <li class="has-submenu">
+                <a href="#" onclick="return false;"><i class="fas fa-newspaper"></i> Статьи для обучения</a>
+                <ul class="dropdown-submenu">
+                  <li><a href="#" onclick="return false;"><i class="fas fa-utensils"></i> Кулинария</a></li>
+                  <li><a href="#" onclick="return false;"><i class="fas fa-laptop-code"></i> Программирование</a></li>
+                  <li><a href="#" onclick="return false;"><i class="fas fa-calculator"></i> Математика</a></li>
+                  <li><a href="#" onclick="return false;"><i class="fas fa-atom"></i> Физика</a></li>
+                  <li><a href="#" onclick="return false;"><i class="fas fa-language"></i> Языки</a></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <a href="#chatroyt" onclick="return false;"><i class="fas fa-robot"></i> ChatRoyt</a>
+          </li>
+          <li>
+            <a href="#voice" onclick="return false;"><i class="fas fa-microphone"></i> Голосовой помощник</a>
+          </li>
+          <li>
+            <a href="support.html"><i class="fas fa-headset"></i> Поддержка</a>
+          </li>
+          <li>
+            <a href="feed.html"><i class="fas fa-cog"></i> Медиа</a>
+          </li>
+        </ul>
+
+        <div class="nav-right">
+          <div class="wiki-search">
+            <input type="text" placeholder="Поиск..." aria-label="Поиск">
+            <button type="submit" aria-label="Найти"><i class="fas fa-search"></i></button>
+          </div>
+          <div class="nav-icons">
+            <a href="#" onclick="return false;" aria-label="Войти"><i class="fas fa-user-circle"></i></a>
+            <a href="#" onclick="return false;" aria-label="Уведомления"><i class="fas fa-bell"></i></a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <section class="planet-hero" id="planetHero" aria-label="Интерактивная планета знаний">
+      <canvas id="planetCanvas" aria-hidden="true"></canvas>
+      <div class="hero-atmosphere" aria-hidden="true"></div>
+      <div class="aurora-veil" aria-hidden="true"></div>
+      <div class="meteor-layer" id="meteorLayer" aria-hidden="true"></div>
+      <svg class="constellation" id="constellation" aria-hidden="true"></svg>
+
+      <div class="hero-stage">
+        <aside class="knowledge-rail knowledge-rail--left" id="railLeft" aria-label="Открытые знания слева">
+          <article class="knowledge-panel" data-unlock="8" hidden>
+            <span class="panel-index">01</span>
+            <i class="fas fa-leaf"></i>
+            <h3>Что такое Roytalex</h3>
+            <p>Пространство, где научные статьи обретают голос — с ИИ рядом и голосовым помощником.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="32" hidden>
+            <span class="panel-index">03</span>
+            <i class="fas fa-code"></i>
+            <h3>Программирование</h3>
+            <p>Алгоритмы, ИИ и кибербезопасность — разборы, которые можно слушать даже на ходу.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="56" hidden>
+            <span class="panel-index">05</span>
+            <i class="fas fa-running"></i>
+            <h3>Спорт</h3>
+            <p>Биомеханика, питание и спортивная психология в понятном формате.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="80" id="voice" hidden>
+            <span class="panel-index">07</span>
+            <i class="fas fa-microphone"></i>
+            <h3>Голосовой помощник</h3>
+            <p>Читает вслух с живыми акцентами. Спросите «найди что-нибудь про льва» — и получите ответ.</p>
+          </article>
+        </aside>
+
+        <div class="hero-center">
+          <div class="hero-copy">
+            <p class="hero-brand">Roytalex</p>
+            <h2 class="hero-title">Крутите планету знаний</h2>
+            <p class="hero-lead">Чем дольше вращаете — тем больше открывается о платформе, где наука обретает голос.</p>
+            <div class="hero-actions">
+              <button type="button" class="cta-primary" id="spinHint">
+                <i class="fas fa-hand-pointer"></i>
+                Тяните планету
+              </button>
+              <a href="feed.html" class="cta-ghost">Открыть медиа</a>
+              <a href="#about" class="cta-ghost">Читать дальше</a>
+            </div>
+          </div>
+          <div class="hero-planet-space" aria-hidden="true"></div>
+        </div>
+
+        <aside class="knowledge-rail knowledge-rail--right" id="railRight" aria-label="Открытые знания справа">
+          <article class="knowledge-panel" data-unlock="20" hidden>
+            <span class="panel-index">02</span>
+            <i class="fas fa-heartbeat"></i>
+            <h3>Медицина</h3>
+            <p>От генной инженерии до доказательной терапии — тезисы, саммари и смежные материалы.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="44" hidden>
+            <span class="panel-index">04</span>
+            <i class="fas fa-tree"></i>
+            <h3>Природа</h3>
+            <p>Экосистемы, эволюция и климат — живые объяснения сложных процессов.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="68" id="chatroyt" hidden>
+            <span class="panel-index">06</span>
+            <i class="fas fa-robot"></i>
+            <h3>ChatRoyt</h3>
+            <p>Нейросеть встроена в чтение: спрашивайте по ходу статьи — без отдельных окон.</p>
+          </article>
+          <article class="knowledge-panel" data-unlock="92" hidden>
+            <span class="panel-index">08</span>
+            <i class="fas fa-shield-alt"></i>
+            <h3>Манифест чистой речи</h3>
+            <p>Этика, факты, нейтралитет и культура диалога — правила, на которых строится контент.</p>
+          </article>
+        </aside>
+      </div>
+
+      <div class="orbit-progress" aria-live="polite">
+        <div class="orbit-ring">
+          <svg viewBox="0 0 120 120" class="orbit-svg">
+            <circle class="orbit-track" cx="60" cy="60" r="52"></circle>
+            <circle class="orbit-fill" id="orbitFill" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="orbit-value">
+            <span id="orbitPercent">0</span>%
+          </div>
+        </div>
+        <p class="orbit-label" id="orbitLabel">Начните вращение</p>
+      </div>
+    </section>
+
+    <section class="content-section" id="about">
+      <article class="gg reveal">
+        <h2>Что такое Roytalex и для чего он нужен?</h2>
+        <p>Roytalex — это пространство, где научные статьи обретают голос. Представьте: вы открываете исследование по молекулярной биологии, и рядом с вами всегда ИИ, готовый в две секунды объяснить любой сложный термин или переформулировать абзац так, чтобы стало понятно даже новичку. А если глаза устали — включается голосовой помощник. Он читает статью вслух, идеально расставляя акценты, словно лектор с двадцатилетним стажем. Вы можете слушать разбор нейросетей на архитектурном уровне, пока готовите ужин, или погружаться в клинические исследования во время утренней пробежки.</p>
+        <p>На платформе собраны тысячи материалов по четырём направлениям: медицина (от генной инженерии до доказательной терапии), программирование (алгоритмы, ИИ, кибербезопасность), природа (экосистемы, эволюция, климат) и спорт (биомеханика, питание, спортивная психология). Каждая статья проходит предварительную обработку: нейросеть выделяет ключевые тезисы, создаёт краткое саммари и подбирает сопутствующие материалы по теме.</p>
+        <p>Но главное — Roytalex говорит с вами. Голосовой помощник понимает естественную речь: вы можете спросить «найди что-нибудь про льва», и он моментально предложит актуальную информацию на основе википедии. ChatRoyt встроен прямо в интерфейс — не нужно открывать отдельные окна, задавайте вопросы в процессе чтения, и нейросеть дополнит статью свежими данными или альтернативными точками зрения.</p>
+        <p>Это место, где наука перестаёт быть сухой и недоступной. Она становится живым диалогом, где у вас есть персональный гид — ИИ, который любит знания так же, как вы. Для студентов, исследователей, врачей, разработчиков и всех, кто привык думать. Roytalex не просто даёт информацию — он помогает её услышать.</p>
+      </article>
+
+      <article class="gg reveal">
+        <h2>Манифест чистой речи: Правила создания контента</h2>
+        <p>Мы создаем пространство, где слово лечит, вдохновляет и объединяет. Поэтому каждому автору, берущемуся за перо (или клавиатуру), необходимо неукоснительно соблюдать следующие принципы.</p>
+
+        <h3>1. Этика выше эмоций: Запрет на агрессию и сквернословие</h3>
+        <p>В нашем доме нет места грязи. Абсолютный запрет на нецензурную лексику (мат). Любые формы, завуалированные замены («звездочки», иностранные ругательства) и эвфемизмы, несущие явный агрессивный посыл, неприемлемы. Запрет на оскорбления личности (хейт). Нельзя унижать читателей, героев статей или оппонентов по интеллектуальным качествам, национальности, вероисповеданию или внешности.</p>
+
+        <h3>2. Информационная гигиена: Никакой чуши и фейков</h3>
+        <p>Мы отвечаем за то, что транслируем в мир. Запрет на дезинформацию (чушь). Каждый факт должен иметь проверяемый источник. Слухи, домыслы и откровенно ложные данные («утки») караются немедленной отправкой статьи в корзину. Запрет на спекуляции и псевдонауку. Нельзя выдавать личное мнение за истину в последней инстанции и публиковать теории, противоречащие доказанной науке.</p>
+
+        <h3>3. Нейтралитет: Ни слова о политике</h3>
+        <p>Наша территория — место силы вне политической повестки. Это святое правило: полный запрет на упоминание политических деятелей, партий и текущей политической борьбы. Запрещена пропаганда любых идеологий, а также критика государственных устройств в любом тоне. Мы не знаем «хороших» или «плохих» политиков — мы не знаем их вообще. Использование политических лозунгов, символов и риторики строго воспрещено.</p>
+
+        <h3>4. Культура диалога: Что несут в комментарии</h3>
+        <p>Правила распространяются и на обратную связь. В комментариях к статье запрещены матерные выражения, переходы на личности и любая политическая агитация. Если вам не нравится материал — критикуйте идею, а не автора. И делайте это на русском литературном языке без использования обсценной лексики.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>сайт</h3>
+        <p>© 2026 Все права защищены</p>
+      </div>
+      <div class="footer-section">
+        <h3>Техподдержка</h3>
+        <p>номер телефона: +79858284572</p>
+        <p>юз тг: @Roytalex</p>
+        <a href="support.html">Открыть поддержку</a>
+      </div>
+      <div class="footer-section">
+        <h3>Roytalex Media</h3>
+        <a href="feed.html">Лента постов</a>
+        <a href="shorts.html">Шортсы</a>
+        <a href="videos.html">Видео</a>
+        <a href="support.html">Техподдержка</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="planet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
