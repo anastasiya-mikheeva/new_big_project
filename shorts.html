@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Шортсы — Roytalex Media</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="platform.css">
+</head>
+<body class="platform-body">
+  <header class="plat-top">
+    <a class="plat-brand" href="index.html"><i class="fas fa-leaf"></i><span>Roytalex Media</span></a>
+    <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Меню"><i class="fas fa-bars"></i></button>
+    <nav class="plat-nav" id="platNav">
+      <a href="index.html"><i class="fas fa-globe"></i> Главная</a>
+      <a href="feed.html"><i class="fas fa-stream"></i> Лента</a>
+      <a href="shorts.html" class="active"><i class="fas fa-mobile-alt"></i> Шортсы</a>
+      <a href="videos.html"><i class="fas fa-play-circle"></i> Видео</a>
+      <a href="support.html"><i class="fas fa-headset"></i> Поддержка</a>
+    </nav>
+    <div class="plat-user">
+      <input id="userName" type="text" maxlength="24" placeholder="Ваше имя" aria-label="Имя">
+      <button class="btn btn-ghost" id="saveUser" type="button">Сохранить</button>
+    </div>
+  </header>
+
+  <main class="plat-main shorts-page">
+    <section class="plat-hero">
+      <h1>Шортсы</h1>
+      <p>Короткие вертикальные ролики. Листайте, ставьте лайки и добавляйте свои.</p>
+    </section>
+
+    <div class="shorts-stage" id="shortsStage">
+      <video id="shortVideo" playsinline loop muted></video>
+      <div class="shorts-overlay">
+        <div>
+          <h2 id="shortTitle">—</h2>
+          <p id="shortAuthor">—</p>
+        </div>
+        <div class="shorts-actions">
+          <button class="btn btn-like" id="likeShort" type="button"><i class="fas fa-heart"></i> <span id="shortLikes">0</span></button>
+          <button class="btn btn-ghost" id="toggleMute" type="button"><i class="fas fa-volume-mute"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="shorts-nav">
+      <button class="btn btn-ghost" id="prevShort" type="button"><i class="fas fa-chevron-up"></i> Назад</button>
+      <button class="btn btn-ghost" id="nextShort" type="button">Далее <i class="fas fa-chevron-down"></i></button>
+    </div>
+
+    <section class="panel upload-box">
+      <h3 style="margin:0 0 12px;font-family:var(--display);">Загрузить шорт</h3>
+      <div class="field">
+        <label for="shortTitleInput">Название</label>
+        <input id="shortTitleInput" type="text" maxlength="80" placeholder="Например: Опыт за 20 секунд">
+      </div>
+      <div class="field">
+        <label for="shortFile">Видеофайл</label>
+        <input id="shortFile" type="file" accept="video/*">
+      </div>
+      <div class="field">
+        <label for="shortUrl">или ссылка на видео</label>
+        <input id="shortUrl" type="url" placeholder="https://...mp4">
+      </div>
+      <p class="hint">Файлы работают в текущей сессии браузера. Для постоянного хранения используйте ссылку на mp4.</p>
+      <div class="composer-actions">
+        <button class="btn btn-primary" id="uploadShort" type="button"><i class="fas fa-upload"></i> Выложить шорт</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="plat-footer">
+    <span>© 2026 Roytalex Media</span>
+    <span><a href="support.html">Техподдержка</a> · +79858284572 · @Roytalex</span>
+  </footer>
+
+  <script src="store.js"></script>
+  <script src="platform.js"></script>
+  <script>
+    let index = 0;
+    const video = document.getElementById("shortVideo");
+
+    function current() {
+      const list = RoytStore.listShorts();
+      if (!list.length) return null;
+      if (index < 0) index = list.length - 1;
+      if (index >= list.length) index = 0;
+      return list[index];
+    }
+
+    function show() {
+      const item = current();
+      if (!item) {
+        document.getElementById("shortTitle").textContent = "Нет шортсов";
+        document.getElementById("shortAuthor").textContent = "Загрузите первый ролик ниже";
+        video.removeAttribute("src");
+        video.load();
+        return;
+      }
+      document.getElementById("shortTitle").textContent = item.title;
+      document.getElementById("shortAuthor").textContent = item.author;
+      document.getElementById("shortLikes").textContent = item.likes;
+      document.getElementById("likeShort").classList.toggle("is-liked", item.liked);
+      if (video.src !== item.src) {
+        video.src = item.src;
+      }
+      video.play().catch(() => {});
+    }
+
+    document.getElementById("nextShort").addEventListener("click", () => { index += 1; show(); });
+    document.getElementById("prevShort").addEventListener("click", () => { index -= 1; show(); });
+
+    document.getElementById("likeShort").addEventListener("click", () => {
+      const item = current();
+      if (!item) return;
+      RoytStore.toggleShortLike(item.id);
+      show();
+    });
+
+    document.getElementById("toggleMute").addEventListener("click", () => {
+      video.muted = !video.muted;
+      document.getElementById("toggleMute").innerHTML = video.muted
+        ? '<i class="fas fa-volume-mute"></i>'
+        : '<i class="fas fa-volume-up"></i>';
+    });
+
+    // swipe / wheel navigation
+    let wheelLock = false;
+    document.getElementById("shortsStage").addEventListener("wheel", (e) => {
+      if (wheelLock) return;
+      wheelLock = true;
+      if (e.deltaY > 0) index += 1; else index -= 1;
+      show();
+      setTimeout(() => { wheelLock = false; }, 450);
+    }, { passive: true });
+
+    document.getElementById("uploadShort").addEventListener("click", () => {
+      const title = document.getElementById("shortTitleInput").value.trim();
+      const file = document.getElementById("shortFile").files[0];
+      const url = document.getElementById("shortUrl").value.trim();
+      const src = file ? RoytUI.fileToObjectUrl(file) : url;
+      if (!src) return RoytUI.toast("Выберите файл или укажите ссылку");
+      RoytStore.addShort({ title, src });
+      index = 0;
+      document.getElementById("shortTitleInput").value = "";
+      document.getElementById("shortUrl").value = "";
+      document.getElementById("shortFile").value = "";
+      RoytUI.toast("Шорт выложен");
+      show();
+    });
+
+    show();
+  </script>
+</body>
+</html>

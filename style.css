@@ -1040,15 +1040,19 @@ main {
   }
 
   .hero-lead {
-    font-size: 0.88rem;
+    display: none;
   }
 
   .hero-planet-space {
-    min-height: 34vh;
+    min-height: 38vh;
   }
 
   .hero-actions {
-    margin-bottom: 4px;
+    margin-top: 10px;
+  }
+
+  .hero-brand {
+    font-size: clamp(1.9rem, 10vw, 2.6rem);
   }
 
   .knowledge-rail--left {

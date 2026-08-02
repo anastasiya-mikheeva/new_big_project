@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лента — Roytalex Media</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="platform.css">
+</head>
+<body class="platform-body">
+  <header class="plat-top">
+    <a class="plat-brand" href="index.html"><i class="fas fa-leaf"></i><span>Roytalex Media</span></a>
+    <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Меню"><i class="fas fa-bars"></i></button>
+    <nav class="plat-nav" id="platNav">
+      <a href="index.html"><i class="fas fa-globe"></i> Главная</a>
+      <a href="feed.html" class="active"><i class="fas fa-stream"></i> Лента</a>
+      <a href="shorts.html"><i class="fas fa-mobile-alt"></i> Шортсы</a>
+      <a href="videos.html"><i class="fas fa-play-circle"></i> Видео</a>
+      <a href="support.html"><i class="fas fa-headset"></i> Поддержка</a>
+    </nav>
+    <div class="plat-user">
+      <input id="userName" type="text" maxlength="24" placeholder="Ваше имя" aria-label="Имя">
+      <button class="btn btn-ghost" id="saveUser" type="button">Сохранить</button>
+    </div>
+  </header>
+
+  <main class="plat-main">
+    <section class="plat-hero">
+      <h1>Лента постов</h1>
+      <p>Пишите мысли, ставьте лайки и обсуждайте в комментариях — всё сохраняется в этом браузере.</p>
+    </section>
+
+    <section class="panel composer">
+      <textarea id="postText" rows="3" placeholder="Что нового в мире знаний?" maxlength="1000"></textarea>
+      <div class="composer-actions">
+        <button class="btn btn-primary" id="publishPost" type="button"><i class="fas fa-paper-plane"></i> Опубликовать</button>
+      </div>
+    </section>
+
+    <section class="feed" id="feed"></section>
+  </main>
+
+  <footer class="plat-footer">
+    <span>© 2026 Roytalex Media</span>
+    <span><a href="support.html">Техподдержка</a> · +79858284572 · @Roytalex</span>
+  </footer>
+
+  <script src="store.js"></script>
+  <script src="platform.js"></script>
+  <script>
+    const feed = document.getElementById("feed");
+
+    function renderComments(postId) {
+      const comments = RoytStore.getComments(postId);
+      if (!comments.length) return `<div class="empty">Пока нет комментариев</div>`;
+      return comments.map((c) => `
+        <div class="comment" data-comment="${c.id}">
+          <div class="comment-head">
+            <strong>${RoytStore.escapeHtml(c.author)}</strong>
+            <span>${RoytStore.formatTime(c.createdAt)}</span>
+          </div>
+          <p>${RoytStore.escapeHtml(c.text)}</p>
+          <div class="row-actions" style="justify-content:flex-start;margin-top:6px;">
+            <button class="btn btn-like ${c.liked ? "is-liked" : ""}" data-like-comment="${c.id}" type="button">
+              <i class="fas fa-heart"></i> ${c.likes}
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function render() {
+      const posts = RoytStore.listPosts();
+      if (!posts.length) {
+        feed.innerHTML = `<div class="panel empty">Лента пуста — напишите первый пост</div>`;
+        return;
+      }
+      feed.innerHTML = posts.map((p) => `
+        <article class="panel post-card" data-post="${p.id}">
+          <div class="post-head">
+            <div class="avatar">${RoytStore.escapeHtml(p.author.slice(0,1).toUpperCase())}</div>
+            <div class="post-meta">
+              <strong>${RoytStore.escapeHtml(p.author)}</strong>
+              <span>${RoytStore.escapeHtml(p.handle)} · ${RoytStore.formatTime(p.createdAt)}</span>
+            </div>
+          </div>
+          <p class="post-text">${RoytStore.escapeHtml(p.text)}</p>
+          <div class="post-actions">
+            <button class="btn btn-like ${p.liked ? "is-liked" : ""}" data-like-post="${p.id}" type="button">
+              <i class="fas fa-heart"></i> ${p.likes}
+            </button>
+            <button class="btn btn-ghost" data-toggle-comments="${p.id}" type="button">
+              <i class="fas fa-comment"></i> Комментарии (${RoytStore.getComments(p.id).length})
+            </button>
+          </div>
+          <div class="comments" id="comments-${p.id}">
+            <div class="comments-list">${renderComments(p.id)}</div>
+            <form class="comment-form" data-comment-form="${p.id}">
+              <input type="text" placeholder="Написать комментарий..." maxlength="400" required>
+              <button class="btn btn-primary" type="submit">Отправить</button>
+            </form>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("publishPost").addEventListener("click", () => {
+      const text = document.getElementById("postText").value.trim();
+      if (!text) return RoytUI.toast("Напишите текст поста");
+      RoytStore.addPost(text);
+      document.getElementById("postText").value = "";
+      RoytUI.toast("Пост опубликован");
+      render();
+    });
+
+    feed.addEventListener("click", (e) => {
+      const likePost = e.target.closest("[data-like-post]");
+      if (likePost) {
+        RoytStore.togglePostLike(likePost.dataset.likePost);
+        render();
+        return;
+      }
+      const toggle = e.target.closest("[data-toggle-comments]");
+      if (toggle) {
+        document.getElementById(`comments-${toggle.dataset.toggleComments}`)?.classList.toggle("open");
+        return;
+      }
+      const likeComment = e.target.closest("[data-like-comment]");
+      if (likeComment) {
+        const postEl = likeComment.closest("[data-post]");
+        RoytStore.toggleCommentLike(postEl.dataset.post, likeComment.dataset.likeComment);
+        const openIds = [...document.querySelectorAll(".comments.open")].map((el) => el.id);
+        render();
+        openIds.forEach((id) => document.getElementById(id)?.classList.add("open"));
+      }
+    });
+
+    feed.addEventListener("submit", (e) => {
+      const form = e.target.closest("[data-comment-form]");
+      if (!form) return;
+      e.preventDefault();
+      const input = form.querySelector("input");
+      const text = input.value.trim();
+      if (!text) return;
+      const postId = form.dataset.commentForm;
+      RoytStore.addComment(postId, text);
+      input.value = "";
+      RoytUI.toast("Комментарий добавлен");
+      render();
+      document.getElementById(`comments-${postId}`)?.classList.add("open");
+    });
+
+    render();
+  </script>
+</body>
+</html>
