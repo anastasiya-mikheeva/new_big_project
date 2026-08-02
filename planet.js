@@ -107,7 +107,7 @@ planetGroup.add(clouds);
 const atmosphereMat = new THREE.ShaderMaterial({
   uniforms: {
     glowColor: { value: new THREE.Color(0x6ecbff) },
-    intensity: { value: 0.85 },
+    intensity: { value: 0.65 },
   },
   vertexShader: `
     varying vec3 vNormal;
@@ -126,7 +126,7 @@ const atmosphereMat = new THREE.ShaderMaterial({
     varying vec3 vWorldPos;
     void main() {
       vec3 viewDir = normalize(cameraPosition - vWorldPos);
-      float fresnel = pow(1.0 - max(dot(viewDir, normalize(vNormal)), 0.0), 2.6);
+      float fresnel = pow(1.0 - max(dot(viewDir, normalize(vNormal)), 0.0), 3.2);
       gl_FragColor = vec4(glowColor, fresnel * intensity);
     }
   `,
@@ -136,7 +136,7 @@ const atmosphereMat = new THREE.ShaderMaterial({
   depthWrite: false,
 });
 const atmosphere = new THREE.Mesh(
-  new THREE.SphereGeometry(planetRadius * 1.12, 64, 64),
+  new THREE.SphereGeometry(planetRadius * 1.08, 64, 64),
   atmosphereMat
 );
 planetGroup.add(atmosphere);
@@ -293,10 +293,18 @@ function resize() {
   camera.updateProjectionMatrix();
 
   const isMobile = width < 860;
-  // Planet sits in the open band under the title/CTAs
-  camTarget.z = isMobile ? 5.8 : 5.5;
-  camTarget.y = isMobile ? 0.55 : 0.15;
-  root.position.y = isMobile ? -0.55 : -0.2;
+  // Desktop: planet in center band. Mobile: keep it under CTAs, above bottom cards.
+  if (isMobile) {
+    camTarget.z = 6.6;
+    camTarget.y = 0.35;
+    root.position.y = 0.45;
+    planetGroup.scale.setScalar(0.9);
+  } else {
+    camTarget.z = 5.6;
+    camTarget.y = 0.15;
+    root.position.y = -0.2;
+    planetGroup.scale.setScalar(1);
+  }
   updateConstellation();
 }
 
